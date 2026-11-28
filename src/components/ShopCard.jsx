@@ -6,7 +6,7 @@ export default function ShopCard({ shop, isMapOpen, onToggleMap }) {
   )
 
   return (
-    <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between">
+    <div className="bg-white p-5 rounded-xl border border-slate-80 shadow-sm flex flex-col justify-between">
       <div>
         <div className="flex justify-between items-start gap-2 mb-1">
           <span className="text-xs font-semibold uppercase tracking-wider text-teal-700 bg-teal-50 px-2.5 py-0.5 rounded">

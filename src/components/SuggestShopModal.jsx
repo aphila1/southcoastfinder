@@ -1,88 +1,135 @@
-import { useState } from "react";
-import { supabase } from "../lib/supabase";
-import { X, CheckCircle2, Store } from "lucide-react";
+import { useState, useEffect } from 'react'
+import { supabase } from '../lib/supabase'
+import { X, CheckCircle2, Store, Mail, KeyRound } from 'lucide-react'
 
 const CATEGORIES = [
-  "Hardware & DIY",
-  "Surf & Outdoor",
-  "Specialty Food & Baking",
-  "Auto & Marine",
-  "Electronics & Repairs",
-];
-const AREAS = ["Shelly Beach", "Uvongo", "Manaba", "Margate", "Ramsgate"];
+  'Hardware & DIY',
+  'Surf & Outdoor',
+  'Specialty Food & Baking',
+  'Auto & Marine',
+  'Electronics & Repairs'
+]
+const AREAS = ['Shelly Beach', 'Uvongo', 'Manaba', 'Margate', 'Ramsgate']
 
 export default function SuggestShopModal({ isOpen, onClose }) {
-  const [formData, setFormData] = useState({
-    name: "",
-    category: "Hardware & DIY",
-    area: "Shelly Beach",
-    address: "",
-    whatsapp: "",
-    description: "",
-    items: "",
-  });
-  const [submitting, setSubmitting] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
-  const [errorMsg, setErrorMsg] = useState("");
+  const [userEmail, setUserEmail] = useState(null)
+  const [authStep, setAuthStep] = useState('email') // 'email' | 'otp'
+  const [emailInput, setEmailInput] = useState('')
+  const [otpInput, setOtpInput] = useState('')
+  const [authLoading, setAuthLoading] = useState(false)
 
-  if (!isOpen) return null;
+  const [formData, setFormData] = useState({
+    name: '',
+    category: 'Hardware & DIY',
+    area: 'Shelly Beach',
+    address: '',
+    whatsapp: '',
+    description: '',
+    items: ''
+  })
+  const [submitting, setSubmitting] = useState(false)
+  const [submitted, setSubmitted] = useState(false)
+  const [errorMsg, setErrorMsg] = useState('')
+
+  useEffect(() => {
+    if (!isOpen) return
+    supabase.auth.getUser().then(({ data }) => {
+      setUserEmail(data?.user?.email || null)
+    })
+  }, [isOpen])
+
+  if (!isOpen) return null
+
+  async function handleSendOtp(e) {
+    e.preventDefault()
+    setAuthLoading(true)
+    setErrorMsg('')
+
+    const { error } = await supabase.auth.signInWithOtp({
+      email: emailInput.trim(),
+      options: { shouldCreateUser: true }
+    })
+
+    setAuthLoading(false)
+    if (error) {
+      setErrorMsg(error.message)
+    } else {
+      setAuthStep('otp')
+    }
+  }
+
+  async function handleVerifyOtp(e) {
+    e.preventDefault()
+    setAuthLoading(true)
+    setErrorMsg('')
+
+    const { data, error } = await supabase.auth.verifyOtp({
+      email: emailInput.trim(),
+      token: otpInput.trim(),
+      type: 'email'
+    })
+
+    setAuthLoading(false)
+    if (error) {
+      setErrorMsg('Invalid or expired code. Please check your email and try again.')
+    } else {
+      setUserEmail(data?.user?.email || emailInput.trim())
+    }
+  }
 
   async function handleSubmit(e) {
-    e.preventDefault();
-    setSubmitting(true);
-    setErrorMsg("");
+    e.preventDefault()
+    setSubmitting(true)
+    setErrorMsg('')
 
     const itemsArray = formData.items
-      .split(",")
+      .split(',')
       .map((item) => item.trim())
-      .filter((item) => item !== "");
+      .filter((item) => item !== '')
 
-    let cleanPhone = formData.whatsapp.replace(/\D/g, "");
-    if (cleanPhone.startsWith("0")) {
-      cleanPhone = "27" + cleanPhone.slice(1);
+    let cleanPhone = formData.whatsapp.replace(/\D/g, '')
+    if (cleanPhone.startsWith('0')) {
+      cleanPhone = '27' + cleanPhone.slice(1)
     }
 
-    const { error } = await supabase.from("shops").insert([
-      {
-        name: formData.name.trim(),
-        category: formData.category,
-        area: formData.area,
-        address: formData.address.trim(),
-        whatsapp: cleanPhone || null,
-        description: formData.description.trim(),
-        items_stocked: itemsArray,
-        is_approved: false,
-      },
-    ]);
+    const { error } = await supabase.rpc('submit_shop', {
+      p_name: formData.name.trim(),
+      p_category: formData.category,
+      p_area: formData.area,
+      p_address: formData.address.trim(),
+      p_whatsapp: cleanPhone || null,
+      p_description: formData.description.trim(),
+      p_items_stocked: itemsArray
+    })
 
-    setSubmitting(false);
+    setSubmitting(false)
 
     if (error) {
-      console.error("Supabase insert error:", error);
-      setErrorMsg(error.message || "Could not submit right now.");
+      setErrorMsg(error.message || 'Could not submit right now.')
     } else {
-      setSubmitted(true);
+      setSubmitted(true)
     }
   }
 
   function handleResetAndClose() {
-    setSubmitted(false);
-    setErrorMsg("");
+    setSubmitted(false)
+    setErrorMsg('')
+    setAuthStep('email')
+    setOtpInput('')
     setFormData({
-      name: "",
-      category: "Hardware & DIY",
-      area: "Shelly Beach",
-      address: "",
-      whatsapp: "",
-      description: "",
-      items: "",
-    });
-    onClose();
+      name: '',
+      category: 'Hardware & DIY',
+      area: 'Shelly Beach',
+      address: '',
+      whatsapp: '',
+      description: '',
+      items: ''
+    })
+    onClose()
   }
-
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4 overflow-y-auto">
-      <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl relative my-8">
+      <div className="bg-black rounded-2xl max-w-lg w-full p-6 shadow-xl relative my-8">
         <button
           type="button"
           onClick={handleResetAndClose}
@@ -92,15 +139,85 @@ export default function SuggestShopModal({ isOpen, onClose }) {
           <X className="h-5 w-5" />
         </button>
 
-        {submitted ? (
+        {errorMsg && (
+          <div className="mb-4 p-3 rounded-lg bg-red-50 text-red-700 text-xs font-medium">
+            {errorMsg}
+          </div>
+        )}
+
+        {/* STEP 1: Verify Email via 6-Digit OTP */}
+        {!userEmail ? (
+          <div>
+            <div className="w-10 h-10 bg-teal-50 text-teal-700 rounded-full flex items-center justify-center mb-3">
+              {authStep === 'email' ? <Mail className="h-5 w-5" /> : <KeyRound className="h-5 w-5" />}
+            </div>
+
+            {authStep === 'email' ? (
+              <>
+                <h2 className="text-xl font-bold text-slate-900">Quick Email Check</h2>
+                <p className="text-xs text-slate-500 mt-1 mb-4">
+                  To prevent spam listings, enter your email and we’ll send a 6-digit code—no password needed.
+                </p>
+                <form onSubmit={handleSendOtp} className="space-y-3 text-sm">
+                  <input
+                    required
+                    type="email"
+                    placeholder="you@example.com"
+                    value={emailInput}
+                    onChange={(e) => setEmailInput(e.target.value)}
+                    className="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500"
+                  />
+                  <button
+                    type="submit"
+                    disabled={authLoading}
+                    className="w-full py-2.5 bg-teal-700 text-white rounded-lg font-medium hover:bg-teal-800 disabled:opacity-50 cursor-pointer"
+                  >
+                    {authLoading ? 'Sending code...' : 'Send 6-Digit Code'}
+                  </button>
+                </form>
+              </>
+            ) : (
+              <>
+                <h2 className="text-xl font-bold text-slate-900">Enter Your 6-Digit Code</h2>
+                <p className="text-xs text-slate-500 mt-1 mb-4">
+                  We sent a code to <span className="font-semibold text-slate-700">{emailInput}</span>.
+                </p>
+                <form onSubmit={handleVerifyOtp} className="space-y-3 text-sm">
+                  <input
+                    required
+                    type="text"
+                    inputMode="numeric"
+                    maxLength={6}
+                    placeholder="123456"
+                    value={otpInput}
+                    onChange={(e) => setOtpInput(e.target.value)}
+                    className="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg text-center tracking-widest text-lg font-bold focus:outline-none focus:ring-2 focus:ring-teal-500"
+                  />
+                  <button
+                    type="submit"
+                    disabled={authLoading}
+                    className="w-full py-2.5 bg-teal-700 text-white rounded-lg font-medium hover:bg-teal-800 disabled:opacity-50 cursor-pointer"
+                  >
+                    {authLoading ? 'Verifying...' : 'Verify & Continue'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => { setAuthStep('email'); setErrorMsg('') }}
+                    className="w-full text-xs text-slate-500 hover:underline cursor-pointer"
+                  >
+                    Use a different email
+                  </button>
+                </form>
+              </>
+            )}
+          </div>
+        ) : submitted ? (
+          /* STEP 3: Confirmation Screen */
           <div className="text-center py-6">
             <CheckCircle2 className="h-12 w-12 text-emerald-500 mx-auto mb-3" />
-            <h3 className="text-xl font-bold text-slate-900">
-              Dankie! Shop Submitted
-            </h3>
+            <h3 className="text-xl font-bold text-slate-900">Dankie! Shop Submitted</h3>
             <p className="text-sm text-slate-600 mt-2 max-w-sm mx-auto">
-              Your suggestion has been sent for quick verification and will
-              appear on the South Coast Finder shortly.
+              Your suggestion has been sent for quick verification and will appear on the South Coast Finder shortly.
             </p>
             <button
               type="button"
@@ -110,95 +227,60 @@ export default function SuggestShopModal({ isOpen, onClose }) {
               Back to Directory
             </button>
           </div>
-        ) : (
+        ) : (/* STEP 2: Shop Submission Form */
           <>
-            <div className="flex items-center gap-2 text-teal-700 mb-1">
-              <Store className="h-5 w-5" />
-              <span className="text-xs font-bold uppercase tracking-wider">
-                Community Directory
+            <div className="flex items-center justify-between mb-1">
+              <div className="flex items-center gap-2 text-teal-700">
+                <Store className="h-5 w-5" />
+                <span className="text-xs font-bold uppercase tracking-wider">Suggest a Local Shop</span>
+              </div>
+              <span className="text-[11px] text-slate-400 truncate max-w-[180px]">
+                Verified: {userEmail}
               </span>
             </div>
-            <h2 className="text-xl font-bold text-slate-900">
-              Suggest a Local Shop
-            </h2>
             <p className="text-xs text-slate-500 mb-4">
-              Know a great independent spot between Shelly Beach and Ramsgate?
-              Add it below.
+              Know a great independent spot between Shelly Beach and Ramsgate? Add it below.
             </p>
-
-            {errorMsg && (
-              <div className="mb-4 p-3 rounded-lg bg-red-50 text-red-700 text-xs font-medium">
-                {errorMsg}
-              </div>
-            )}
 
             <form onSubmit={handleSubmit} className="space-y-3.5 text-sm">
               <div>
-                <label
-                  htmlFor="shop-name"
-                  className="block font-medium text-slate-700 mb-1"
-                >
-                  Shop Name *
-                </label>
+                <label htmlFor="shop-name" className="block font-medium text-slate-700 mb-1">Shop Name *</label>
                 <input
                   id="shop-name"
-                  name="name"
                   required
                   type="text"
                   placeholder="e.g. Margate Bolt & Nut"
                   value={formData.name}
-                  onChange={(e) =>
-                    setFormData({ ...formData, name: e.target.value })
-                  }
+                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                   className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label
-                    htmlFor="shop-area"
-                    className="block font-medium text-slate-700 mb-1"
-                  >
-                    Area *
-                  </label>
+                  <label htmlFor="shop-area" className="block font-medium text-slate-700 mb-1">Area *</label>
                   <select
                     id="shop-area"
-                    name="area"
                     value={formData.area}
-                    onChange={(e) =>
-                      setFormData({ ...formData, area: e.target.value })
-                    }
+                    onChange={(e) => setFormData({ ...formData, area: e.target.value })}
                     className="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-teal-500"
                   >
                     {AREAS.map((area) => (
-                      <option key={area} value={area}>
-                        {area}
-                      </option>
+                      <option key={area} value={area}>{area}</option>
                     ))}
                   </select>
                 </div>
 
                 <div>
-                  <label
-                    htmlFor="shop-category"
-                    className="block font-medium text-slate-700 mb-1"
-                  >
-                    Category *
-                  </label>
+                  <label htmlFor="shop-category" className="block font-medium text-slate-700 mb-1">Category *</label>
                   <select
                     id="shop-category"
-                    name="category"
                     value={formData.category}
-                    onChange={(e) =>
-                      setFormData({ ...formData, category: e.target.value })
-                    }
+                    onChange={(e) => setFormData({ ...formData, category: e.target.value })}
                     className="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-teal-500"
                   >
                     {CATEGORIES.map((cat) => (
-                      <option key={cat} value={cat}>
-                        {cat}
-                      </option>
+                      <option key={cat} value={cat}>{cat}</option>
                     ))}
                   </select>
                 </div>
@@ -206,87 +288,54 @@ export default function SuggestShopModal({ isOpen, onClose }) {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label
-                    htmlFor="shop-address"
-                    className="block font-medium text-slate-700 mb-1"
-                  >
-                    Street / Landmark
-                  </label>
+                  <label htmlFor="shop-address" className="block font-medium text-slate-700 mb-1">Street / Landmark</label>
                   <input
                     id="shop-address"
-                    name="address"
                     type="text"
                     placeholder="e.g. Marine Drive"
                     value={formData.address}
-                    onChange={(e) =>
-                      setFormData({ ...formData, address: e.target.value })
-                    }
+                    onChange={(e) => setFormData({ ...formData, address: e.target.value })}
                     className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500"
                   />
                 </div>
 
                 <div>
-                  <label
-                    htmlFor="shop-whatsapp"
-                    className="block font-medium text-slate-700 mb-1"
-                  >
-                    WhatsApp Number
-                  </label>
+                  <label htmlFor="shop-whatsapp" className="block font-medium text-slate-700 mb-1">WhatsApp Number</label>
                   <input
                     id="shop-whatsapp"
-                    name="whatsapp"
                     type="tel"
                     placeholder="e.g. 082 123 4567"
                     value={formData.whatsapp}
-                    onChange={(e) =>
-                      setFormData({ ...formData, whatsapp: e.target.value })
-                    }
+                    onChange={(e) => setFormData({ ...formData, whatsapp: e.target.value })}
                     className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500"
                   />
                 </div>
               </div>
 
               <div>
-                <label
-                  htmlFor="shop-items"
-                  className="block font-medium text-slate-700 mb-1"
-                >
-                  Hard-to-Find Items Stocked *{" "}
-                  <span className="text-slate-400 font-normal">
-                    (comma separated)
-                  </span>
+                <label htmlFor="shop-items" className="block font-medium text-slate-700 mb-1">
+                  Hard-to-Find Items Stocked * <span className="text-slate-400 font-normal">(comma separated)</span>
                 </label>
                 <input
                   id="shop-items"
-                  name="items"
                   required
                   type="text"
                   placeholder="e.g. stainless screws, brass fittings, drill bits"
                   value={formData.items}
-                  onChange={(e) =>
-                    setFormData({ ...formData, items: e.target.value })
-                  }
+                  onChange={(e) => setFormData({ ...formData, items: e.target.value })}
                   className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500"
                 />
               </div>
 
               <div>
-                <label
-                  htmlFor="shop-description"
-                  className="block font-medium text-slate-700 mb-1"
-                >
-                  Short Description *
-                </label>
+                <label htmlFor="shop-description" className="block font-medium text-slate-700 mb-1">Short Description *</label>
                 <textarea
                   id="shop-description"
-                  name="description"
                   required
                   rows={2}
                   placeholder="What makes this shop worth visiting?"
                   value={formData.description}
-                  onChange={(e) =>
-                    setFormData({ ...formData, description: e.target.value })
-                  }
+                  onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                   className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500"
                 />
               </div>
@@ -304,7 +353,7 @@ export default function SuggestShopModal({ isOpen, onClose }) {
                   disabled={submitting}
                   className="px-5 py-2 bg-teal-700 text-white rounded-lg font-medium hover:bg-teal-800 disabled:opacity-50 cursor-pointer"
                 >
-                  {submitting ? "Submitting..." : "Submit Shop"}
+                  {submitting ? 'Submitting...' : 'Submit Shop'}
                 </button>
               </div>
             </form>
@@ -312,5 +361,5 @@ export default function SuggestShopModal({ isOpen, onClose }) {
         )}
       </div>
     </div>
-  );
+  )
 }

@@ -3,7 +3,8 @@ import Fuse from "fuse.js";
 import { supabase } from "./lib/supabase";
 import ShopCard from "./components/ShopCard";
 import SuggestShopModal from "./components/SuggestShopModal";
-import { Search, Store, Sparkles, PlusCircle } from "lucide-react";
+import AdminModal from './components/AdminModal';
+import { Search, Store, Sparkles, PlusCircle,ShieldCheck } from "lucide-react";
 
 // Swap this placeholder with '/hero-coast.jpg' once you drop a photo in /public
 const HERO_IMAGE_URL = "https://unsplash.com";
@@ -33,6 +34,8 @@ export default function App() {
   const [selectedArea, setSelectedArea] = useState("All Areas");
   const [openMapId, setOpenMapId] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [isAdminOpen, setIsAdminOpen] = useState(false);
 
   useEffect(() => {
     async function fetchShops() {
@@ -49,6 +52,26 @@ export default function App() {
 
     fetchShops();
   }, []);
+
+  useEffect(() => {
+  async function checkAdminStatus() {
+    const { data: { session } } = await supabase.auth.getSession()
+    if (!session) {
+      setIsAdmin(false)
+      return
+    }
+    const { data } = await supabase.rpc('is_admin')
+    setIsAdmin(Boolean(data))
+  }
+
+  checkAdminStatus()
+
+  const { data: { subscription } } = supabase.auth.onAuthStateChange(() => {
+    checkAdminStatus()
+  })
+
+  return () => subscription.unsubscribe()
+}, []);
 
   const featuredShops = useMemo(() => {
     return shops.filter(
@@ -110,6 +133,23 @@ export default function App() {
             Find what you are looking for.
           </p>
 
+          <div className="relative z-10 max-w-4xl mx-auto flex justify-end gap-2 mb-8">
+  {isAdmin && (
+    <button
+      onClick={() => setIsAdminOpen(true)}
+      className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold bg-amber-500 hover:bg-amber-600 text-slate-950 px-3.5 py-2 rounded-full shadow-sm transition cursor-pointer"
+    >
+      <ShieldCheck className="h-4 w-4" /> Admin Queue
+    </button>
+  )}
+
+  <button
+    onClick={() => setIsModalOpen(true)}
+    className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold bg-white/15 hover:bg-white/25 backdrop-blur-xs border border-white/25 text-white px-3.5 py-2 rounded-full transition cursor-pointer"
+  >
+    <PlusCircle className="h-4 w-4" /> Suggest a Shop
+  </button>
+</div>
           <div className="flex flex-col sm:flex-row gap-2 max-w-2xl mx-auto">
             <div className="relative flex-1">
               <Search className="absolute left-3.5 top-3.5 h-5 w-5 text-slate-400" />
@@ -219,6 +259,11 @@ export default function App() {
         )}
       </main>
       <SuggestShopModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} />
+        <AdminModal
+  isOpen={isAdminOpen}
+  onClose={() => setIsAdminOpen(false)}
+  onShopApproved={() => window.location.reload()}
+/>
     </div>
   );
 }
