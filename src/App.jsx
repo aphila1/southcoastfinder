@@ -7,7 +7,7 @@ import AdminModal from './components/AdminModal';
 import { Search, Store, Sparkles, PlusCircle,ShieldCheck } from "lucide-react";
 
 // Swap this placeholder with '/hero-coast.jpg' once you drop a photo in /public
-const HERO_IMAGE_URL = "./assets/South-Coast-Things-to-do-3.jpg";
+const HERO_IMAGE_URL = "./social-preview.jpg";
 
 const CATEGORIES = [
   "All",
@@ -110,15 +110,16 @@ export default function App() {
     <div className="min-h-screen bg-slate-50 text-slate-200">
       {/* Header & Hero Image */}
       <header
-        className="relative bg-teal-300 text-white py-16 px-4 shadow-md bg-cover bg-center"
-        style={{ backgroundImage: `url('${HERO_IMAGE_URL}')` }}
+        className="relative bg-teal-300 text-white py-6 px-6 shadow-md bg-cover bg-center"
+        
       >
-        <div className="absolute inset-0 bg-gradient-to-b from-teal-950/80 via-teal-900/75 to-slate-900/85" />
+        <div className="absolute inset-0 bg-gradient-to-b from-teal-950/80 via-teal-900/75 to-slate-900/85" 
+        style={{ backgroundImage: `url('${HERO_IMAGE_URL}')` }}/>
 
 
         <div className="relative z-10 max-w-4xl mx-auto text-center">
-          <span className="inline-block text-xs font-semibold uppercase tracking-widest bg-teal-200/10 border border-teal-200/10 text-teal-80 px-3 py-1 rounded-full mb-3">
-            Shelly Beach • Uvongo • Margate • Ramsgate
+          <span className="inline-block text-xs font-semibold uppercase tracking-widest bg-teal-200/5 border border-teal-200/10 text-teal-80 px-3 py-1 rounded-full mb-1">
+            Shelly Beach • Uvongo • Margate • Ramsgate<a> </a>
             <button
     onClick={() => setIsModalOpen(true)}
     className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold bg-white/15 hover:bg-white/25 backdrop-blur-xs border border-white/25 text-white px-3.5 py-2 rounded-full transition cursor-pointer"
@@ -129,7 +130,7 @@ export default function App() {
           <h1 className="text-3xl md:text-5xl font-bold tracking-tight mb-3">
             South Coast Local Finder
           </h1>
-          <p className="text-slate-200 max-w-xl mx-auto mb-8 text-sm md:text-base">
+          <p className="text-slate-200 max-w-xl mx-auto mb-4 text-sm md:text-base">
             Find what you are looking for.
           </p>
 
@@ -151,14 +152,14 @@ export default function App() {
                 placeholder="Search an item or shop (e.g. surf wax, stainless bolts, cake boxes)..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-11 pr-4 py-3 rounded-lg bg-white text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-400 shadow-lg"
+                className="w-full pl-10 pr-4 py-2.5 rounded-lg bg-white/55 backdrop-blur-xs text-slate-900 placeholder-slate-500 text-sm focus:bg-white focus:outline-none shadow-lg transition"
               />
             </div>
 
             <select
               value={selectedArea}
               onChange={(e) => setSelectedArea(e.target.value)}
-              className="px-4 py-3 rounded-lg bg-white text-slate-800 font-medium focus:outline-none focus:ring-2 focus:ring-teal-400 shadow-lg"
+              className="px-4 py-2.5 rounded-lg bg-white text-slate-800 font-medium focus:outline-none focus:ring-2 focus:ring-teal-400 shadow-lg"
             >
               {AREAS.map((area) => (
                 <option key={area} value={area}>

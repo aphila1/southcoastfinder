@@ -1,14 +1,37 @@
-import { MapPin, Phone, Tag, ExternalLink, Map } from 'lucide-react'
+import { MapPin, Phone, Tag, Navigation, Map, MessageCircle, Globe } from 'lucide-react'
+
+function formatSAPhone(raw) {
+  if (!raw) return ''
+  const digits = raw.replace(/\D/g, '')
+  const local = digits.startsWith('27') ? '0' + digits.slice(2) : digits
+  if (local.length === 10) {
+    return `${local.slice(0, 3)} ${local.slice(3, 6)} ${local.slice(6)}`
+  }
+  return local
+}
 
 export default function ShopCard({ shop, isMapOpen, onToggleMap }) {
+  const cleanWhatsapp = shop.whatsapp
+    ? shop.whatsapp.replace(/\D/g, '').replace(/^0/, '27')
+    : ''
+
+  const telHref = cleanWhatsapp ? `tel:+${cleanWhatsapp}` : ''
+  const displayPhone = formatSAPhone(cleanWhatsapp)
+
+  // Ensure external website URLs always have https:// so they don't break
+  const websiteHref = shop.website
+    ? shop.website.startsWith('http://') || shop.website.startsWith('https://')
+      ? shop.website
+      : `https://${shop.website}`
+    : ''
+
   const mapQuery = encodeURIComponent(
-    `${shop.name}, ${shop.address || ''}, ${shop.area}, South Africa`
+    `${shop.name}, ${shop.address || ''}, ${shop.area}, KwaZulu-Natal, South Africa`
   )
 
   return (
     <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden flex flex-col justify-between">
       <div>
-        {/* Storefront Photo (renders only if available) */}
         {shop.image_url && (
           <div className="h-44 w-full bg-slate-100 overflow-hidden border-b border-slate-100">
             <img
@@ -30,8 +53,22 @@ export default function ShopCard({ shop, isMapOpen, onToggleMap }) {
             </span>
           </div>
 
-          <h2 className="text-lg font-bold text-slate-900 mt-2">{shop.name}</h2>
-          <p className="text-sm text-slate-600 mt-1">{shop.description}</p>
+          {/* Shop Name + Clickable Telephone Number */}
+          <div className="mt-2 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+            <h2 className="text-lg font-bold text-slate-900">{shop.name}</h2>
+
+            {displayPhone && (
+              <a
+                href={telHref}
+                className="inline-flex items-center gap-1 text-xs font-semibold text-slate-600 hover:text-teal-700"
+              >
+                <Phone className="h-3.5 w-3.5 text-teal-700" />
+                {displayPhone}
+              </a>
+            )}
+          </div>
+
+          <p className="text-sm text-slate-600 mt-1.5">{shop.description}</p>
 
           {shop.items_stocked && shop.items_stocked.length > 0 && (
             <div className="mt-4">
@@ -66,9 +103,9 @@ export default function ShopCard({ shop, isMapOpen, onToggleMap }) {
         </div>
       </div>
 
-      {/* Action Links */}
-      <div className="p-5 pt-4 mt-5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-sm">
-        <div className="flex items-center gap-3">
+      {/* Action Links: Pin | Directions | Website | WhatsApp */}
+      <div className="p-5 pt-4 mt-5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 text-sm">
+        <div className="flex flex-wrap items-center gap-3.5">
           <button
             type="button"
             onClick={onToggleMap}
@@ -83,20 +120,31 @@ export default function ShopCard({ shop, isMapOpen, onToggleMap }) {
             rel="noreferrer"
             className="inline-flex items-center gap-1 text-slate-600 hover:text-teal-700 font-medium"
           >
-            <ExternalLink className="h-3.5 w-3.5" /> Directions
+            <Navigation className="h-3.5 w-3.5" /> Directions
           </a>
+
+          {websiteHref && (
+            <a
+              href={websiteHref}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1 text-slate-600 hover:text-teal-700 font-medium"
+            >
+              <Globe className="h-3.5 w-3.5" /> Website
+            </a>
+          )}
         </div>
 
-        {shop.whatsapp && (
+        {cleanWhatsapp && (
           <a
-            href={`https://wa.me{shop.whatsapp}?text=${encodeURIComponent(
+            href={`https://wa.me{cleanWhatsapp}?text=${encodeURIComponent(
               `Hi ${shop.name}, I found you on the South Coast Local Finder! Do you have stock of...`
             )}`}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-1.5 font-medium text-emerald-600 hover:text-emerald-700"
+            className="inline-flex items-center gap-1.5 font-semibold text-emerald-600 hover:text-emerald-700"
           >
-            <Phone className="h-4 w-4" /> WhatsApp
+            <MessageCircle className="h-4 w-4" /> WhatsApp
           </a>
         )}
       </div>

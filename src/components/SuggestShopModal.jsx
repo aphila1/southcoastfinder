@@ -124,7 +124,8 @@ const { error } = await supabase.rpc('submit_shop', {
   p_whatsapp: cleanPhone || null,
   p_description: formData.description.trim(),
   p_items_stocked: itemsArray,
-  p_image_url: uploadedImageUrl
+  p_image_url: uploadedImageUrl,
+  p_website: formData.website.trim() || null
 })
 
     setSubmitting(false)
@@ -288,7 +289,7 @@ const { error } = await supabase.rpc('submit_shop', {
                     id="shop-area"
                     value={formData.area}
                     onChange={(e) => setFormData({ ...formData, area: e.target.value })}
-                    className="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-teal-500"
+                    className="w-full px-3 py-2 border border-slate-300 rounded-lg bg-black focus:outline-none focus:ring-2 focus:ring-teal-500"
                   >
                     {AREAS.map((area) => (
                       <option key={area} value={area}>{area}</option>
@@ -302,7 +303,7 @@ const { error } = await supabase.rpc('submit_shop', {
                     id="shop-category"
                     value={formData.category}
                     onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                    className="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-teal-500"
+                    className="w-full px-3 py-2 border border-slate-300 rounded-lg bg-black focus:outline-none focus:ring-2 focus:ring-teal-500"
                   >
                     {CATEGORIES.map((cat) => (
                       <option key={cat} value={cat}>{cat}</option>
@@ -335,6 +336,19 @@ const { error } = await supabase.rpc('submit_shop', {
                     className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500"
                   />
                 </div>
+                <div>
+  <label htmlFor="shop-website" className="block font-medium text-slate-700 mb-1">
+    Website or Facebook Page <span className="text-slate-400 font-normal">(optional)</span>
+  </label>
+  <input
+    id="shop-website"
+    type="text"
+    placeholder="e.g. www.hibiscushardware.co.za"
+    value={formData.website}
+    onChange={(e) => setFormData({ ...formData, website: e.target.value })}
+    className="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-500"
+  />
+</div>
               </div>
 
               <div>
