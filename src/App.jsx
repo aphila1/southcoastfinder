@@ -7,7 +7,7 @@ import AdminModal from './components/AdminModal';
 import { Search, Store, Sparkles, PlusCircle,ShieldCheck } from "lucide-react";
 
 // Swap this placeholder with '/hero-coast.jpg' once you drop a photo in /public
-const HERO_IMAGE_URL = "https://unsplash.com";
+const HERO_IMAGE_URL = "./assets/South-Coast-Things-to-do-3.jpg";
 
 const CATEGORIES = [
   "All",
@@ -142,13 +142,6 @@ export default function App() {
       <ShieldCheck className="h-4 w-4" /> Admin Queue
     </button>
   )}
-
-  <button
-    onClick={() => setIsModalOpen(true)}
-    className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold bg-white/15 hover:bg-white/25 backdrop-blur-xs border border-white/25 text-white px-3.5 py-2 rounded-full transition cursor-pointer"
-  >
-    <PlusCircle className="h-4 w-4" /> Suggest a Shop
-  </button>
 </div>
           <div className="flex flex-col sm:flex-row gap-2 max-w-2xl mx-auto">
             <div className="relative flex-1">

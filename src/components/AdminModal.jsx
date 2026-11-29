@@ -74,6 +74,16 @@ export default function AdminModal({ isOpen, onClose, onShopApproved }) {
                   </span>
                 </div>
 
+                {shop.image_url && (
+  <div className="mt-3 rounded-lg overflow-hidden border border-slate-200 h-36 bg-slate-100">
+    <img
+      src={shop.image_url}
+      alt={shop.name}
+      className="w-full h-full object-cover"
+    />
+  </div>
+)}
+
                 <h3 className="text-base font-bold text-slate-900 mt-2">{shop.name}</h3>
                 <p className="text-xs text-slate-600 mt-1">{shop.description}</p>
 

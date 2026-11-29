@@ -17,6 +17,7 @@ export default function SuggestShopModal({ isOpen, onClose }) {
   const [emailInput, setEmailInput] = useState('')
   const [otpInput, setOtpInput] = useState('')
   const [authLoading, setAuthLoading] = useState(false)
+  const [photoFile, setPhotoFile] = useState(null)
 
   const [formData, setFormData] = useState({
     name: '',
@@ -92,15 +93,39 @@ export default function SuggestShopModal({ isOpen, onClose }) {
       cleanPhone = '27' + cleanPhone.slice(1)
     }
 
-    const { error } = await supabase.rpc('submit_shop', {
-      p_name: formData.name.trim(),
-      p_category: formData.category,
-      p_area: formData.area,
-      p_address: formData.address.trim(),
-      p_whatsapp: cleanPhone || null,
-      p_description: formData.description.trim(),
-      p_items_stocked: itemsArray
-    })
+    let uploadedImageUrl = null
+
+if (photoFile) {
+  const fileExt = photoFile.name.split('.').pop()
+  const fileName = `${Date.now()}-${Math.random().toString(36).slice(2)}.${fileExt}`
+
+  const { error: uploadError } = await supabase.storage
+    .from('shop-photos')
+    .upload(fileName, photoFile, { cacheControl: '3600', upsert: false })
+
+  if (uploadError) {
+    setSubmitting(false)
+    setErrorMsg('Photo upload failed: ' + uploadError.message)
+    return
+  }
+
+  const { data: publicUrlData } = supabase.storage
+    .from('shop-photos')
+    .getPublicUrl(fileName)
+
+  uploadedImageUrl = publicUrlData.publicUrl
+}
+
+const { error } = await supabase.rpc('submit_shop', {
+  p_name: formData.name.trim(),
+  p_category: formData.category,
+  p_area: formData.area,
+  p_address: formData.address.trim(),
+  p_whatsapp: cleanPhone || null,
+  p_description: formData.description.trim(),
+  p_items_stocked: itemsArray,
+  p_image_url: uploadedImageUrl
+})
 
     setSubmitting(false)
 
@@ -339,6 +364,18 @@ export default function SuggestShopModal({ isOpen, onClose }) {
                   className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500"
                 />
               </div>
+              <div>
+  <label htmlFor="shop-photo" className="block font-medium text-slate-700 mb-1">
+    Storefront Photo <span className="text-slate-400 font-normal">(optional)</span>
+  </label>
+  <input
+    id="shop-photo"
+    type="file"
+    accept="image/*"
+    onChange={(e) => setPhotoFile(e.target.files?.[0] || null)}
+    className="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-teal-50 file:text-teal-700 hover:file:bg-teal-100 cursor-pointer"
+  />
+</div>
 
               <div className="pt-2 flex justify-end gap-2">
                 <button
