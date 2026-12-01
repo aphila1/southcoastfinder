@@ -109,12 +109,8 @@ export default function App() {
   return (
     <div className="min-h-screen bg-slate-50 text-slate-200">
       {/* Header & Hero Image */}
-      <header
-        className="relative bg-teal-300 text-white py-6 px-6 shadow-md bg-cover bg-center"
+      <header className="relative bg-gradient-to-br from-teal-900 via-teal-800 to-slate-900 text-white pt-4 pb-8 px-4 shadow-md">
         
-      >
-        <div className="absolute inset-0 bg-gradient-to-b from-teal-950/80 via-teal-900/75 to-slate-900/85" 
-        style={{ backgroundImage: `url('${HERO_IMAGE_URL}')` }}/>
 
 
         <div className="relative z-10 max-w-4xl mx-auto text-center">

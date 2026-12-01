@@ -97,7 +97,7 @@ export default function ShopCard({ shop, isMapOpen, onToggleMap }) {
       loading="lazy"
       referrerPolicy="no-referrer-when-downgrade"
       className="border-0"
-      src={`https://google.com{mapQuery}&z=15&output=embed`}
+      src={"https://google.com" + mapQuery + "&z=15&output=embed"}
     />
   </div>
 )}
