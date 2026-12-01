@@ -89,17 +89,18 @@ export default function ShopCard({ shop, isMapOpen, onToggleMap }) {
           )}
 
           {isMapOpen && (
-            <div className="mt-4 rounded-lg overflow-hidden border border-slate-200">
-              <iframe
-                title={`Map for ${shop.name}`}
-                width="100%"
-                height="180"
-                loading="lazy"
-                className="border-0"
-                src={`https://google.com{mapQuery}&t=&z=15&ie=UTF8&iwloc=&output=embed`}
-              />
-            </div>
-          )}
+  <div className="mt-4 rounded-lg overflow-hidden border border-slate-200">
+    <iframe
+      title={`Map for ${shop.name}`}
+      width="100%"
+      height="180"
+      loading="lazy"
+      referrerPolicy="no-referrer-when-downgrade"
+      className="border-0"
+      src={`https://google.com{mapQuery}&z=15&output=embed`}
+    />
+  </div>
+)}
         </div>
       </div>
 

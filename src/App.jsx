@@ -238,7 +238,7 @@ export default function App() {
             </p>
           </div>
         ) : (
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid gap-4 md:grid-cols-2 items-start">
             {filteredShops.map((shop) => (
               <ShopCard
                 key={shop.id}

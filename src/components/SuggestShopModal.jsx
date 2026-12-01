@@ -83,50 +83,50 @@ export default function SuggestShopModal({ isOpen, onClose }) {
     setSubmitting(true)
     setErrorMsg('')
 
-    const itemsArray = formData.items
+    const itemsArray = (formData.items || '')
       .split(',')
       .map((item) => item.trim())
       .filter((item) => item !== '')
 
-    let cleanPhone = formData.whatsapp.replace(/\D/g, '')
+    let cleanPhone = (formData.whatsapp || '').replace(/\D/g, '')
     if (cleanPhone.startsWith('0')) {
       cleanPhone = '27' + cleanPhone.slice(1)
     }
 
     let uploadedImageUrl = null
 
-if (photoFile) {
-  const fileExt = photoFile.name.split('.').pop()
-  const fileName = `${Date.now()}-${Math.random().toString(36).slice(2)}.${fileExt}`
+    if (photoFile) {
+      const fileExt = photoFile.name.split('.').pop()
+      const fileName = `${Date.now()}-${Math.random().toString(36).slice(2)}.${fileExt}`
 
-  const { error: uploadError } = await supabase.storage
-    .from('shop-photos')
-    .upload(fileName, photoFile, { cacheControl: '3600', upsert: false })
+      const { error: uploadError } = await supabase.storage
+        .from('shop-photos')
+        .upload(fileName, photoFile, { cacheControl: '3600', upsert: false })
 
-  if (uploadError) {
-    setSubmitting(false)
-    setErrorMsg('Photo upload failed: ' + uploadError.message)
-    return
-  }
+      if (uploadError) {
+        setSubmitting(false)
+        setErrorMsg('Photo upload failed: ' + uploadError.message)
+        return
+      }
 
-  const { data: publicUrlData } = supabase.storage
-    .from('shop-photos')
-    .getPublicUrl(fileName)
+      const { data: publicUrlData } = supabase.storage
+        .from('shop-photos')
+        .getPublicUrl(fileName)
 
-  uploadedImageUrl = publicUrlData.publicUrl
-}
+      uploadedImageUrl = publicUrlData.publicUrl
+    }
 
-const { error } = await supabase.rpc('submit_shop', {
-  p_name: formData.name.trim(),
-  p_category: formData.category,
-  p_area: formData.area,
-  p_address: formData.address.trim(),
-  p_whatsapp: cleanPhone || null,
-  p_description: formData.description.trim(),
-  p_items_stocked: itemsArray,
-  p_image_url: uploadedImageUrl,
-  p_website: formData.website.trim() || null
-})
+    const { error } = await supabase.rpc('submit_shop', {
+      p_name: (formData.name || '').trim(),
+      p_category: formData.category || 'Hardware & DIY',
+      p_area: formData.area || 'Shelly Beach',
+      p_address: (formData.address || '').trim(),
+      p_whatsapp: cleanPhone || null,
+      p_description: (formData.description || '').trim(),
+      p_items_stocked: itemsArray,
+      p_image_url: uploadedImageUrl,
+      p_website: (formData.website || '').trim() || null
+    })
 
     setSubmitting(false)
 
