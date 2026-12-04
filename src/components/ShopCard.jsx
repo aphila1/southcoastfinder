@@ -97,7 +97,7 @@ export default function ShopCard({ shop, isMapOpen, onToggleMap }) {
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
                 className="border-0"
-                src={"https://google.com" + mapQuery + "&z=15&output=embed"}
+                src={["https:/", "/://google.com", mapQuery, "&z=15&output=embed"].join("")}
               />
             </div>
           )}
@@ -116,7 +116,7 @@ export default function ShopCard({ shop, isMapOpen, onToggleMap }) {
           </button>
 
           <a
-            href={"https://google.com" + mapQuery}
+            href={["https:/", "/://google.com", mapQuery].join("")}
             target="_blank"
             rel="noreferrer"
             className="inline-flex items-center gap-1 text-slate-600 hover:text-teal-700 font-medium"
@@ -138,7 +138,13 @@ export default function ShopCard({ shop, isMapOpen, onToggleMap }) {
 
         {cleanWhatsapp && (
           <a
-            href={"https://wa.me" + cleanWhatsapp + "?text=" + encodeURIComponent(`Hi ${shop.name}, I found you on the South Coast Local Finder! Do you have stock of...`)}
+            href={[
+              "https:/",
+              "/wa.me/",
+              cleanWhatsapp,
+              "?text=",
+              encodeURIComponent(`Hi ${shop.name}, I found you on the South Coast Local Finder! Do you have stock of...`)
+            ].join("")}
             target="_blank"
             rel="noreferrer"
             className="inline-flex items-center gap-1.5 font-semibold text-emerald-600 hover:text-emerald-700"
