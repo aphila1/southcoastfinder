@@ -89,18 +89,18 @@ export default function ShopCard({ shop, isMapOpen, onToggleMap }) {
           )}
 
           {isMapOpen && (
-  <div className="mt-4 rounded-lg overflow-hidden border border-slate-200">
-    <iframe
-      title={`Map for ${shop.name}`}
-      width="100%"
-      height="180"
-      loading="lazy"
-      referrerPolicy="no-referrer-when-downgrade"
-      className="border-0"
-      src={"https://google.com" + mapQuery + "&z=15&output=embed"}
-    />
-  </div>
-)}
+            <div className="mt-4 rounded-lg overflow-hidden border border-slate-200">
+              <iframe
+                title={`Map for ${shop.name}`}
+                width="100%"
+                height="180"
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+                className="border-0"
+                src={"https://google.com" + mapQuery + "&z=15&output=embed"}
+              />
+            </div>
+          )}
         </div>
       </div>
 
@@ -116,7 +116,7 @@ export default function ShopCard({ shop, isMapOpen, onToggleMap }) {
           </button>
 
           <a
-            href={`https://google.com{mapQuery}`}
+            href={"https://google.com" + mapQuery}
             target="_blank"
             rel="noreferrer"
             className="inline-flex items-center gap-1 text-slate-600 hover:text-teal-700 font-medium"
@@ -138,9 +138,7 @@ export default function ShopCard({ shop, isMapOpen, onToggleMap }) {
 
         {cleanWhatsapp && (
           <a
-            href={`https://wa.me{cleanWhatsapp}?text=${encodeURIComponent(
-              `Hi ${shop.name}, I found you on the South Coast Local Finder! Do you have stock of...`
-            )}`}
+            href={"https://wa.me" + cleanWhatsapp + "?text=" + encodeURIComponent(`Hi ${shop.name}, I found you on the South Coast Local Finder! Do you have stock of...`)}
             target="_blank"
             rel="noreferrer"
             className="inline-flex items-center gap-1.5 font-semibold text-emerald-600 hover:text-emerald-700"
