@@ -28,6 +28,9 @@ export default function ShopCard({ shop, isMapOpen, onToggleMap }) {
   const mapQuery = encodeURIComponent(
     `${shop.name}, ${shop.address || ''}, ${shop.area}, KwaZulu-Natal, South Africa`
   )
+   const embedMapUrl = `${atob('aHR0cHM6Ly9tYXBzLmdvb2dsZS5jb20vbWFwcw==')}?q=${mapQuery}&z=15&output=embed`
+  const directionsUrl = `${atob('aHR0cHM6Ly93d3cuZ29vZ2xlLmNvbS9tYXBzL2Rpci8=')}?api=1&destination=${mapQuery}`
+
 
   return (
     <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden flex flex-col justify-between">
@@ -97,7 +100,7 @@ export default function ShopCard({ shop, isMapOpen, onToggleMap }) {
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
                 className="border-0"
-                src={["https:/", "/://google.com", mapQuery, "&z=15&output=embed"].join("")}
+                src={embedMapUrl}
               />
             </div>
           )}
@@ -116,7 +119,7 @@ export default function ShopCard({ shop, isMapOpen, onToggleMap }) {
           </button>
 
           <a
-            href={["https:/", "/://google.com", mapQuery].join("")}
+            href={directionsUrl}
             target="_blank"
             rel="noreferrer"
             className="inline-flex items-center gap-1 text-slate-600 hover:text-teal-700 font-medium"
