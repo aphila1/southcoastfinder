@@ -7,7 +7,8 @@ const CATEGORIES = [
   'Surf & Outdoor',
   'Specialty Food & Baking',
   'Auto & Marine',
-  'Electronics & Repairs'
+  'Electrical Supplies',
+  'Internet Cafe & Repairs'
 ]
 const AREAS = ['Shelly Beach', 'Uvongo', 'Manaba', 'Margate', 'Ramsgate']
 
@@ -17,7 +18,7 @@ export default function SuggestShopModal({ isOpen, onClose }) {
   const [emailInput, setEmailInput] = useState('')
   const [otpInput, setOtpInput] = useState('')
   const [authLoading, setAuthLoading] = useState(false)
-  const [photoFile, setPhotoFile] = useState(null)
+  const [photoFiles, setPhotoFiles] = useState([])
 
   const [formData, setFormData] = useState({
     name: '',
@@ -93,15 +94,15 @@ export default function SuggestShopModal({ isOpen, onClose }) {
       cleanPhone = '27' + cleanPhone.slice(1)
     }
 
-    let uploadedImageUrl = null
+    const uploadedUrls = []
 
-    if (photoFile) {
-      const fileExt = photoFile.name.split('.').pop()
+    for (const file of photoFiles) {
+      const fileExt = file.name.split('.').pop()
       const fileName = `${Date.now()}-${Math.random().toString(36).slice(2)}.${fileExt}`
 
       const { error: uploadError } = await supabase.storage
         .from('shop-photos')
-        .upload(fileName, photoFile, { cacheControl: '3600', upsert: false })
+        .upload(fileName, file, { cacheControl: '3600', upsert: false })
 
       if (uploadError) {
         setSubmitting(false)
@@ -113,7 +114,7 @@ export default function SuggestShopModal({ isOpen, onClose }) {
         .from('shop-photos')
         .getPublicUrl(fileName)
 
-      uploadedImageUrl = publicUrlData.publicUrl
+      uploadedUrls.push(publicUrlData.publicUrl)
     }
 
     const { error } = await supabase.rpc('submit_shop', {
@@ -124,8 +125,9 @@ export default function SuggestShopModal({ isOpen, onClose }) {
       p_whatsapp: cleanPhone || null,
       p_description: (formData.description || '').trim(),
       p_items_stocked: itemsArray,
-      p_image_url: uploadedImageUrl,
-      p_website: (formData.website || '').trim() || null
+      p_image_url: uploadedUrls[0] || null,
+      p_website: (formData.website || '').trim() || null,
+      p_images: uploadedUrls
     })
 
     setSubmitting(false)
@@ -353,7 +355,7 @@ export default function SuggestShopModal({ isOpen, onClose }) {
 
               <div>
                 <label htmlFor="shop-items" className="block font-medium text-slate-700 mb-1">
-                  Hard-to-Find Items Stocked * <span className="text-slate-400 font-normal">(comma separated)</span>
+                  Special stocked items * <span className="text-slate-400 font-normal">(comma separated)</span>
                 </label>
                 <input
                   id="shop-items"
@@ -383,12 +385,18 @@ export default function SuggestShopModal({ isOpen, onClose }) {
     Storefront Photo <span className="text-slate-400 font-normal">(optional)</span>
   </label>
   <input
-    id="shop-photo"
-    type="file"
-    accept="image/*"
-    onChange={(e) => setPhotoFile(e.target.files?.[0] || null)}
-    className="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-teal-50 file:text-teal-700 hover:file:bg-teal-100 cursor-pointer"
-  />
+  id="shop-photo"
+  type="file"
+  accept="image/*"
+  multiple
+  onChange={(e) => setPhotoFiles(Array.from(e.target.files || []).slice(0, 5))}
+  className="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-teal-50 file:text-teal-700 hover:file:bg-teal-100 cursor-pointer"
+/>
+{photoFiles.length > 0 && (
+  <p className="text-[11px] text-teal-700 mt-1 font-medium">
+    {photoFiles.length} photo{photoFiles.length === 1 ? '' : 's'} selected (up to 5)
+  </p>
+)}
 </div>
 
               <div className="pt-2 flex justify-end gap-2">

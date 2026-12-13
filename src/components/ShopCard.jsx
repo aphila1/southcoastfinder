@@ -1,4 +1,5 @@
-import { MapPin, Phone, Tag, Navigation, Map, MessageCircle, Globe } from 'lucide-react'
+import { useState } from 'react'
+import { MapPin, Phone, Tag, Navigation, Map, MessageCircle, Globe, ChevronLeft, ChevronRight } from 'lucide-react'
 
 function formatSAPhone(raw) {
   if (!raw) return ''
@@ -11,6 +12,16 @@ function formatSAPhone(raw) {
 }
 
 export default function ShopCard({ shop, isMapOpen, onToggleMap }) {
+  const [photoIndex, setPhotoIndex] = useState(0)
+
+  // Support both new `images` array and legacy single `image_url`
+  const photoList =
+    shop.images && shop.images.length > 0
+      ? shop.images
+      : shop.image_url
+        ? [shop.image_url]
+        : []
+
   const cleanWhatsapp = shop.whatsapp
     ? shop.whatsapp.replace(/\D/g, '').replace(/^0/, '27')
     : ''
@@ -18,7 +29,6 @@ export default function ShopCard({ shop, isMapOpen, onToggleMap }) {
   const telHref = cleanWhatsapp ? `tel:+${cleanWhatsapp}` : ''
   const displayPhone = formatSAPhone(cleanWhatsapp)
 
-  // Ensure external website URLs always have https:// so they don't break
   const websiteHref = shop.website
     ? shop.website.startsWith('http://') || shop.website.startsWith('https://')
       ? shop.website
@@ -28,21 +38,55 @@ export default function ShopCard({ shop, isMapOpen, onToggleMap }) {
   const mapQuery = encodeURIComponent(
     `${shop.name}, ${shop.address || ''}, ${shop.area}, KwaZulu-Natal, South Africa`
   )
-   const embedMapUrl = `${atob('aHR0cHM6Ly9tYXBzLmdvb2dsZS5jb20vbWFwcw==')}?q=${mapQuery}&z=15&output=embed`
+  const embedMapUrl = `${atob('aHR0cHM6Ly9tYXBzLmdvb2dsZS5jb20vbWFwcw==')}?q=${mapQuery}&z=15&output=embed`
   const directionsUrl = `${atob('aHR0cHM6Ly93d3cuZ29vZ2xlLmNvbS9tYXBzL2Rpci8=')}?api=1&destination=${mapQuery}`
 
+  const prevPhoto = () => {
+    setPhotoIndex((prev) => (prev === 0 ? photoList.length - 1 : prev - 1))
+  }
+
+  const nextPhoto = () => {
+    setPhotoIndex((prev) => (prev === photoList.length - 1 ? 0 : prev + 1))
+  }
 
   return (
     <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden flex flex-col justify-between">
       <div>
-        {shop.image_url && (
-          <div className="h-44 w-full bg-slate-100 overflow-hidden border-b border-slate-100">
+        {/* Multi-Photo Banner */}
+        {photoList.length > 0 && (
+          <div className="relative h-48 w-full bg-slate-100 overflow-hidden border-b border-slate-100 group">
             <img
-              src={shop.image_url}
-              alt={shop.name}
+              src={photoList[photoIndex]}
+              alt={`${shop.name} photo ${photoIndex + 1}`}
               loading="lazy"
               className="w-full h-full object-cover"
             />
+
+            {photoList.length > 1 && (
+              <>
+                <button
+                  type="button"
+                  onClick={prevPhoto}
+                  aria-label="Previous photo"
+                  className="absolute left-2 top-1/2 -translate-y-1/2 bg-slate-900/60 hover:bg-slate-900/85 text-white p-1.5 rounded-full cursor-pointer transition"
+                >
+                  <ChevronLeft className="h-4 w-4" />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={nextPhoto}
+                  aria-label="Next photo"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 bg-slate-900/60 hover:bg-slate-900/85 text-white p-1.5 rounded-full cursor-pointer transition"
+                >
+                  <ChevronRight className="h-4 w-4" />
+                </button>
+
+                <span className="absolute bottom-2 right-2 bg-slate-900/70 text-white text-[11px] font-medium px-2 py-0.5 rounded-full">
+                  {photoIndex + 1} / {photoList.length}
+                </span>
+              </>
+            )}
           </div>
         )}
 
@@ -56,7 +100,6 @@ export default function ShopCard({ shop, isMapOpen, onToggleMap }) {
             </span>
           </div>
 
-          {/* Shop Name + Clickable Telephone Number */}
           <div className="mt-2 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
             <h2 className="text-lg font-bold text-slate-900">{shop.name}</h2>
 
@@ -107,7 +150,7 @@ export default function ShopCard({ shop, isMapOpen, onToggleMap }) {
         </div>
       </div>
 
-      {/* Action Links: Pin | Directions | Website | WhatsApp */}
+      {/* Action Links */}
       <div className="p-5 pt-4 mt-5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 text-sm">
         <div className="flex flex-wrap items-center gap-3.5">
           <button
@@ -142,12 +185,12 @@ export default function ShopCard({ shop, isMapOpen, onToggleMap }) {
         {cleanWhatsapp && (
           <a
             href={[
-              "https:/",
-              "/wa.me/",
+              'https:/',
+              '/wa.me/',
               cleanWhatsapp,
-              "?text=",
+              '?text=',
               encodeURIComponent(`Hi ${shop.name}, I found you on the South Coast Local Finder! Do you have stock of...`)
-            ].join("")}
+            ].join('')}
             target="_blank"
             rel="noreferrer"
             className="inline-flex items-center gap-1.5 font-semibold text-emerald-600 hover:text-emerald-700"

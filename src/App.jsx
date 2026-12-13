@@ -5,6 +5,7 @@ import ShopCard from "./components/ShopCard";
 import SuggestShopModal from "./components/SuggestShopModal";
 import AdminModal from './components/AdminModal';
 import { Search, Store, Sparkles, PlusCircle,ShieldCheck } from "lucide-react";
+import PrintableFlyer from './components/PrintableFlyer'
 
 // Swap this placeholder with '/hero-coast.jpg' once you drop a photo in /public
 const HERO_IMAGE_URL = "./social-preview.jpg";
@@ -14,8 +15,8 @@ const CATEGORIES = [
   "Hardware & DIY",
   "Surf & Outdoor",
   "Specialty Food & Baking",
-  "Auto & Marine",
-  "Electronics & Repairs",
+  "Electrical Supplies",
+  "Internet Cafe & Repairs",
 ];
 const AREAS = [
   "All Areas",
@@ -36,6 +37,20 @@ export default function App() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
   const [isAdminOpen, setIsAdminOpen] = useState(false);
+  const [isFlyerMode, setIsFlyerMode] = useState(() => {
+  return new URLSearchParams(window.location.search).get('flyer') === 'true'
+})
+
+if (isFlyerMode) {
+  return (
+    <PrintableFlyer
+      onExit={() => {
+        window.history.replaceState({}, '', window.location.pathname)
+        setIsFlyerMode(false)
+      }}
+    />
+  )
+}
 
   useEffect(() => {
     async function fetchShops() {
@@ -179,23 +194,41 @@ export default function App() {
             </div>
 
             <div className="grid gap-3 sm:grid-cols-2">
-              {featuredShops.map((shop) => (
-                <div
-                  key={`special-${shop.id}`}
-                  onClick={() => setSearchQuery(shop.name)}
-                  className="group cursor-pointer rounded-xl border border-amber-200/80 bg-amber-50/50 hover:bg-amber-50 p-3.5 transition"
-                >
-                  <div className="flex items-center justify-between text-xs mb-1">
-                    <span className="font-semibold text-teal-800 group-hover:underline">
-                      {shop.name}
-                    </span>
-                    <span className="text-slate-500">{shop.area}</span>
+              {featuredShops.map((shop) => {
+                const thumbUrl =
+                  shop.images && shop.images.length > 0
+                    ? shop.images[0]
+                    : shop.image_url
+
+                return (
+                  <div
+                    key={`special-${shop.id}`}
+                    onClick={() => setSearchQuery(shop.name)}
+                    className="group cursor-pointer rounded-xl border border-amber-200/80 bg-amber-50/50 hover:bg-amber-50 p-3 transition flex items-center gap-3"
+                  >
+                    {thumbUrl && (
+                      <img
+                        src={thumbUrl}
+                        alt={shop.name}
+                        loading="lazy"
+                        className="w-14 h-14 rounded-lg object-cover shrink-0 border border-amber-200/60 bg-white"
+                      />
+                    )}
+
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center justify-between gap-2 text-xs mb-0.5">
+                        <span className="font-semibold text-teal-800 group-hover:underline truncate">
+                          {shop.name}
+                        </span>
+                        <span className="text-slate-500 shrink-0">{shop.area}</span>
+                      </div>
+                      <p className="text-sm text-slate-800 font-medium line-clamp-2">
+                        {shop.featured_special}
+                      </p>
+                    </div>
                   </div>
-                  <p className="text-sm text-slate-800 font-medium">
-                    {shop.featured_special}
-                  </p>
-                </div>
-              ))}
+                )
+              })}
             </div>
           </div>
         </section>
