@@ -5,7 +5,8 @@ import ShopCard from "./components/ShopCard";
 import SuggestShopModal from "./components/SuggestShopModal";
 import AdminModal from './components/AdminModal';
 import { Search, Store, Sparkles, PlusCircle,ShieldCheck } from "lucide-react";
-import PrintableFlyer from './components/PrintableFlyer'
+import PrintableFlyer from './components/PrintableFlyer';
+import ProjectsDropdown from './components/ProjectsDropdown';
 
 // Swap this placeholder with '/hero-coast.jpg' once you drop a photo in /public
 const HERO_IMAGE_URL = "./social-preview.jpg";
@@ -130,31 +131,36 @@ if (isFlyerMode) {
 
         <div className="relative z-10 max-w-4xl mx-auto text-center">
           <span className="inline-block text-xs font-semibold uppercase tracking-widest bg-teal-200/5 border border-teal-200/10 text-teal-80 px-3 py-1 rounded-full mb-1">
-            Shelly Beach • Uvongo • Margate • Ramsgate<a> </a>
-            <button
-    onClick={() => setIsModalOpen(true)}
-    className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold bg-white/15 hover:bg-white/25 backdrop-blur-xs border border-white/25 text-white px-3.5 py-2 rounded-full transition cursor-pointer"
-  >
-    <PlusCircle className="h-4 w-4" /> Add a Shop
-  </button>
+            Shelly Beach • Uvongo • Margate • Ramsgate • <button
+				onClick={() => setIsModalOpen(true)}
+				className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold bg-white/15 hover:bg-white/25 backdrop-blur-xs border border-white/25 text-white px-3.5 py-2 rounded-full transition cursor-pointer"
+			>
+				<PlusCircle className="h-4 w-4" /> Add a Shop
+			</button><a> </a>
+            
           </span>
+		  
+		  
           <h1 className="text-3xl md:text-5xl font-bold tracking-tight mb-3">
             South Coast Local Finder
           </h1>
           <p className="text-slate-200 max-w-xl mx-auto mb-4 text-sm md:text-base">
             Find what you are looking for.
           </p>
+		  <ProjectsDropdown />
 
-          <div className="relative z-10 max-w-4xl mx-auto flex justify-end gap-2 mb-8">
+          {/* Row 1: Top-Right Buttons (Admin Queue | Projects | Add a Shop) */}
+<div className="relative z-20 max-w-4xl mx-auto flex flex-wrap justify-end items-center gap-2 mb-4">
   {isAdmin && (
     <button
       onClick={() => setIsAdminOpen(true)}
-      className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold bg-amber-500 hover:bg-amber-600 text-slate-950 px-3.5 py-2 rounded-full shadow-sm transition cursor-pointer"
+      className="inline-flex items-center gap-1.5 text-xs font-semibold bg-amber-500 hover:bg-amber-600 text-slate-950 px-3 py-1.5 rounded-full shadow-sm transition cursor-pointer"
     >
-      <ShieldCheck className="h-4 w-4" /> Admin Queue
+      <ShieldCheck className="h-3.5 w-3.5" /> Admin Queue
     </button>
   )}
-</div>
+  
+		</div>
           <div className="flex flex-col sm:flex-row gap-2 max-w-2xl mx-auto">
             <div className="relative flex-1">
               <Search className="absolute left-3.5 top-3.5 h-5 w-5 text-slate-400" />
